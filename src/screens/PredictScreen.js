@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet,
   Dimensions, SafeAreaView, ScrollView,
 } from 'react-native';
+import OpenDemoScreen from './OpenDemoScreen';
 import FrictionDemo   from '../demos/FrictionDemo';
 import PendulumDemo   from '../demos/PendulumDemo';
 import CollisionDemo  from '../demos/CollisionDemo';
@@ -37,6 +38,13 @@ const DEMO_LIST = [
     title: 'Two Balls Collide',
     desc: 'Two balls roll toward each other with different speeds. Predict where on the track they meet.',
     accent: '#a855f7',
+  },
+  {
+    id: 'open',
+    icon: '✦',
+    title: 'Open Demo  —  AI',
+    desc: 'Describe any physics problem in plain English. The AI generates a custom 3D simulation with a quiz on the spot.',
+    accent: '#8b5cf6',
   },
 ];
 
@@ -125,8 +133,8 @@ export default function PredictScreen() {
     pendulum:  PENDULUM_SCENARIOS,
     collision: COLLISION_SCENARIOS,
   };
-  const scenarios = demoType ? allScenarios[demoType] : [];
-  const scenario  = scenarios[scenarioIdx % scenarios.length];
+  const scenarios = (demoType && demoType !== 'open') ? (allScenarios[demoType] ?? []) : [];
+  const scenario  = scenarios.length > 0 ? scenarios[scenarioIdx % scenarios.length] : null;
 
   const getOptions = () => {
     if (demoType === 'friction')  return getFrictionOptions(frictionSlides(scenario));
@@ -201,6 +209,9 @@ export default function PredictScreen() {
 
   // ── Home / demo select ──
   if (!demoType) return <HomeView onSelect={setDemoType} />;
+
+  // ── Open Demo (AI-generated) ──
+  if (demoType === 'open') return <OpenDemoScreen onBack={() => setDemoType(null)} />;
 
   const demoMeta = DEMO_LIST.find(d => d.id === demoType);
   const isRunning = phase === 'playing' || phase === 'result';
